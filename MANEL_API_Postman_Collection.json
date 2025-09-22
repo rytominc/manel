@@ -1,0 +1,460 @@
+{
+	"info": {
+		"_postman_id": "manel-api-collection-2025",
+		"name": "MANEL API - KUADRO.AI",
+		"description": "Complete API collection for MANEL mobile-first coding assistant backend",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has status healthy\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.status).to.eql(\"healthy\");",
+							"    pm.expect(jsonData.service).to.eql(\"KUADRO.AI MANEL\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"health"
+					]
+				},
+				"description": "Check if MANEL backend is healthy and running"
+			},
+			"response": []
+		},
+		{
+			"name": "Chat - First Message",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has session_id\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.session_id).to.exist;",
+							"    pm.expect(jsonData.response).to.exist;",
+							"    ",
+							"    // Save session ID for subsequent requests",
+							"    pm.environment.set(\"session_id\", jsonData.session_id);",
+							"});",
+							"",
+							"pm.test(\"Response contains Portuguese greeting\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.response.toLowerCase()).to.contain(\"então\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"content\": \"Ah então MANEL! Como estás? Preciso de ajuda com um bug no meu código Python.\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/chat",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"chat"
+					]
+				},
+				"description": "Start a new conversation with MANEL in Portuguese"
+			},
+			"response": []
+		},
+		{
+			"name": "Chat - Continue Conversation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Same session ID maintained\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.session_id).to.eql(pm.environment.get(\"session_id\"));",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"content\": \"Can you help me write a Python function to calculate fibonacci numbers?\",\n    \"session_id\": \"{{session_id}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/chat",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"chat"
+					]
+				},
+				"description": "Continue existing conversation with session ID"
+			},
+			"response": []
+		},
+		{
+			"name": "Chat - With Project Context",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"content\": \"Analyze my project structure and suggest improvements\",\n    \"session_id\": \"{{session_id}}\",\n    \"project_path\": \"/Users/dev/my-project\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/chat",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"chat"
+					]
+				},
+				"description": "Chat with project context for full codebase awareness"
+			},
+			"response": []
+		},
+		{
+			"name": "List All Sessions",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is array of sessions\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.be.an('array');",
+							"    ",
+							"    if (jsonData.length > 0) {",
+							"        pm.expect(jsonData[0]).to.have.property('id');",
+							"        pm.expect(jsonData[0]).to.have.property('created_at');",
+							"        pm.expect(jsonData[0]).to.have.property('updated_at');",
+							"        pm.expect(jsonData[0]).to.have.property('message_count');",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/sessions",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"sessions"
+					]
+				},
+				"description": "Get list of all conversation sessions with metadata"
+			},
+			"response": []
+		},
+		{
+			"name": "Get Specific Session",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Session details returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.session_id).to.exist;",
+							"    pm.expect(jsonData.conversation).to.be.an('array');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/sessions/{{session_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"sessions",
+						"{{session_id}}"
+					]
+				},
+				"description": "Get detailed conversation history for a specific session"
+			},
+			"response": []
+		},
+		{
+			"name": "Write File",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"File write successful\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.success).to.be.true;",
+							"    pm.expect(jsonData.message).to.contain(\"successfully\");",
+							"    pm.expect(jsonData.file_path).to.exist;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"file_path\": \"/tmp/manel_test.py\",\n    \"content\": \"# MANEL Generated Code\\ndef fibonacci(n):\\n    if n <= 1:\\n        return n\\n    return fibonacci(n-1) + fibonacci(n-2)\\n\\nif __name__ == '__main__':\\n    print('Fibonacci sequence generated by MANEL!')\\n    for i in range(10):\\n        print(f'F({i}) = {fibonacci(i)}')\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/files/write",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"files",
+						"write"
+					]
+				},
+				"description": "Write code content to a file via MANEL"
+			},
+			"response": []
+		},
+		{
+			"name": "Read File",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"File content returned\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.file_path).to.exist;",
+							"    pm.expect(jsonData.content).to.exist;",
+							"    pm.expect(jsonData.content).to.contain(\"fibonacci\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/files/read/tmp/manel_test.py",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"files",
+						"read",
+						"tmp",
+						"manel_test.py"
+					]
+				},
+				"description": "Read file content back from filesystem"
+			},
+			"response": []
+		},
+		{
+			"name": "Voice Command Test",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"content\": \"MANEL, cria-me uma função em JavaScript que valide um email. Preciso que seja robusta e que funcione bem em produção.\",\n    \"session_id\": \"{{session_id}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/chat",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"chat"
+					]
+				},
+				"description": "Simulate a voice command in Portuguese for JavaScript code generation"
+			},
+			"response": []
+		},
+		{
+			"name": "Mobile Debugging Help",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"content\": \"I'm getting a 'Cannot read property of undefined' error in my React Native app. The error happens when I try to access user.profile.name. How can I fix this safely?\",\n    \"session_id\": \"{{session_id}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/chat",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"chat"
+					]
+				},
+				"description": "Test mobile development debugging assistance"
+			},
+			"response": []
+		},
+		{
+			"name": "Code Review Request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"content\": \"Please review this Swift code and suggest improvements:\\n\\nfunc calculateDistance(from point1: CGPoint, to point2: CGPoint) -> Double {\\n    let deltaX = point2.x - point1.x\\n    let deltaY = point2.y - point1.y\\n    return sqrt(Double(deltaX * deltaX + deltaY * deltaY))\\n}\\n\\nIs this efficient? Any edge cases I'm missing?\",\n    \"session_id\": \"{{session_id}}\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/chat",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"chat"
+					]
+				},
+				"description": "Request code review for Swift function"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Set timestamp for unique file names",
+					"pm.environment.set(\"timestamp\", Date.now());"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test for response time",
+					"pm.test(\"Response time is reasonable\", function () {",
+					"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8001",
+			"type": "string"
+		},
+		{
+			"key": "session_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
